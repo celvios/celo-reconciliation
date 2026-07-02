@@ -1,0 +1,24 @@
+version: "3.9"
+services:
+  reconciliation:
+    build: .
+    container_name: celo-reconciliation
+    ports:
+      - "50056:50056"
+    environment:
+      NODE_ENV: production
+      GRPC_PORT: 50056
+      DB_HOST: celo-platform-postgres
+      DB_PORT: 5432
+      DB_NAME: celo_platform
+      DB_USER: postgres
+      DB_PASSWORD: password
+      MONO_SECRET_KEY: ${MONO_SECRET_KEY}
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY}
+      FLUTTERWAVE_SECRET_KEY: ${FLUTTERWAVE_SECRET_KEY}
+    networks:
+      - celo-network
+
+networks:
+  celo-network:
+    external: true

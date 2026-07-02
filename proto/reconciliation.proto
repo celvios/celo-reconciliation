@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package reconciliation;
+
+service ReconciliationService {
+  rpc RunReconciliation(RunReconciliationRequest)       returns (ReconciliationResponse);
+  rpc GetReport(GetReportRequest)                       returns (ReportResponse);
+  rpc GetUnmatchedPayments(UnmatchedRequest)            returns (UnmatchedResponse);
+  rpc ManualMatch(ManualMatchRequest)                   returns (ManualMatchResponse);
+  rpc ImportBankStatement(ImportStatementRequest)       returns (ImportStatementResponse);
+}
+
+message RunReconciliationRequest {
+  string business_id = 1;
+  string date        = 2; // YYYY-MM-DD, defaults to today
+}
+
+message ReconciliationResponse {
+  string business_id     = 1;
+  string date            = 2;
+  int32  matched         = 3;
+  int32  unmatched       = 4;
+  int32  flagged         = 5;
+  double total_matched   = 6;
+  double total_unmatched = 7;
+  string currency        = 8;
+}
+
+message GetReportRequest {
+  string business_id = 1;
+  string date        = 2;
+}
+
+message ReportResponse {
+  string business_id     = 1;
+  string date            = 2;
+  int32  matched         = 3;
+  int32  unmatched       = 4;
+  double total_matched   = 5;
+  double total_unmatched = 6;
+  string status          = 7;
+  string generated_at    = 8;
+}
+
+message UnmatchedRequest {
+  string business_id = 1;
+  int32  limit       = 2;
+  int32  offset      = 3;
+}
+
+message UnmatchedPayment {
+  string id        = 1;
+  string reference = 2;
+  double amount    = 3;
+  string currency  = 4;
+  string provider  = 5;
+  string received_at = 6;
+}
+
+message UnmatchedResponse {
+  repeated UnmatchedPayment payments = 1;
+  int32 total                        = 2;
+}
+
+message ManualMatchRequest {
+  string payment_event_id = 1;
+  string invoice_id       = 2;
+  string business_id      = 3;
+}
+
+message ManualMatchResponse {
+  bool   success = 1;
+  string message = 2;
+}
+
+message ImportStatementRequest {
+  string business_id  = 1;
+  string mono_account_id = 2;
+  string from_date    = 3;
+  string to_date      = 4;
+}
+
+message ImportStatementResponse {
+  int32  imported    = 1;
+  int32  matched     = 2;
+  int32  unmatched   = 3;
+  string message     = 4;
+}
